@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário de Restauração de Fotos</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #f38fb1, #a36cf5);
+        color: #fff;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 600px;
+        margin: 40px auto;
+        background-color: rgba(255,255,255,0.1);
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #fff;
+    }
+    label {
+        display: block;
+        margin: 15px 0 5px;
+        font-weight: bold;
+    }
+    input[type="text"], input[type="tel"] {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 10px;
+    }
+    select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 10px;
+    }
+    .checkbox-group label {
+        display: block;
+        font-weight: normal;
+        margin-bottom: 5px;
+    }
+    .price {
+        text-align: center;
+        font-size: 24px;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+    .observation {
+        font-size: 12px;
+        text-align: center;
+        margin-top: 5px;
+    }
+    .expresso-text {
+        font-size: 14px;
+        color: #fff;
+        background: rgba(0,0,0,0.3);
+        padding: 5px 10px;
+        margin-top: 5px;
+        border-radius: 5px;
+        display: none;
+    }
+    button {
+        width: 100%;
+        background-color: #ff6eb4;
+        color: #fff;
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background-color: #d35fa0;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Formulário de Restauração de Fotos</h1>
+
+    <label for="nome">Nome:</label>
+    <input type="text" id="nome" placeholder="Digite seu nome">
+
+    <label for="whatsapp">WhatsApp:</label>
+    <input type="tel" id="whatsapp" placeholder="Digite seu WhatsApp">
+
+    <label for="nivelDano">Nível de dano da foto:</label>
+    <select id="nivelDano">
+        <option value="5">Sem danificações - R$5</option>
+        <option value="10">Pouco danificada - R$10</option>
+        <option value="15">Média - R$15</option>
+        <option value="20">Muito danificada - R$20</option>
+        <option value="40">Quase destruída / Faltando partes - R$40</option>
+    </select>
+
+    <label for="tipoFoto">A foto é:</label>
+    <select id="tipoFoto">
+        <option value="10">Preto e Branco - R$10</option>
+        <option value="15">Colorida - R$15</option>
+    </select>
+
+    <label>O que você gostaria que eu fizesse com a foto:</label>
+    <div class="checkbox-group">
+        <label><input type="checkbox" class="servico" value="5" id="restaurar"> Restaurar - R$5</label>
+        <label><input type="checkbox" class="servico" value="10" id="colorir"> Colorir - R$10</label>
+    </div>
+
+    <label for="pessoas">Quantas pessoas na foto:</label>
+    <select id="pessoas">
+        <option value="4">1 pessoa - R$4</option>
+        <option value="8">2 pessoas - R$8</option>
+        <option value="12">3 pessoas - R$12</option>
+        <option value="16">4 pessoas - R$16</option>
+        <option value="20">5 pessoas ou mais - R$20</option>
+    </select>
+
+    <label for="acabamento">Preferência de acabamento:</label>
+    <select id="acabamento">
+        <option value="1">Manter estilo antigo - R$1</option>
+        <option value="10">Modernizar / Deixar mais nítida - R$10</option>
+    </select>
+
+    <label><input type="checkbox" id="expresso"> Trabalho expresso (+10%)</label>
+    <div class="expresso-text" id="expressoText">Mínimo de 2 dias para finalização.</div>
+
+    <div class="price" id="total">Total: R$0</div>
+    <div class="observation">A data escolhida pode ter atraso de 1 dia para mais ou para menos</div>
+
+    <button id="enviar">Enviar por WhatsApp</button>
+</div>
+
+<script>
+    const nivelDano = document.getElementById('nivelDano');
+    const tipoFoto = document.getElementById('tipoFoto');
+    const servicos = document.querySelectorAll('.servico');
+    const pessoas = document.getElementById('pessoas');
+    const acabamento = document.getElementById('acabamento');
+    const expresso = document.getElementById('expresso');
+    const expressoText = document.getElementById('expressoText');
+    const totalDisplay = document.getElementById('total');
+    const enviarBtn = document.getElementById('enviar');
+
+    function calcularTotal() {
+        let total = 0;
+        total += parseInt(nivelDano.value);
+        total += parseInt(tipoFoto.value);
+        servicos.forEach(s => { if(s.checked) total += parseInt(s.value); });
+        total += parseInt(pessoas.value);
+        total += parseInt(acabamento.value);
+        if(expresso.checked) total = Math.round(total * 1.1);
+        totalDisplay.textContent = `Total: R$${total}`;
+    }
+
+    nivelDano.addEventListener('change', calcularTotal);
+    tipoFoto.addEventListener('change', calcularTotal);
+    servicos.forEach(s => s.addEventListener('change', calcularTotal));
+    pessoas.addEventListener('change', calcularTotal);
+    acabamento.addEventListener('change', calcularTotal);
+    expresso.addEventListener('change', () => {
+        expressoText.style.display = expresso.checked ? 'block' : 'none';
+        calcularTotal();
+    });
+
+    enviarBtn.addEventListener('click', () => {
+        const nome = document.getElementById('nome').value;
+        const whatsapp = document.getElementById('whatsapp').value;
+        const dano = nivelDano.options[nivelDano.selectedIndex].text;
+        const tipo = tipoFoto.options[tipoFoto.selectedIndex].text;
+        let serv = [];
+        servicos.forEach(s => { if(s.checked) serv.push(s.parentNode.textContent); });
+        const pessoasTexto = pessoas.options[pessoas.selectedIndex].text;
+        const acb = acabamento.options[acabamento.selectedIndex].text;
+        const exp = expresso.checked ? 'Sim' : 'Não';
+        const total = totalDisplay.textContent.replace('Total: ', '');
+
+        const msg = `Olá! Quero solicitar a restauração da minha foto:\n\nNome: ${nome}\nWhatsApp: ${whatsapp}\nNível de dano: ${dano}\nTipo da foto: ${tipo}\nServiços: ${serv.join(', ')}\nQuantidade de pessoas: ${pessoasTexto}\nAcabamento: ${acb}\nTrabalho expresso: ${exp}\nTotal: ${total}`;
+        const url = `https://wa.me/5521978046832?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    });
+
+    calcularTotal();
+</script>
+</body>
+</html>
